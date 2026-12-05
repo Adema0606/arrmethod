@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Афиша мастер-классов</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Афиша мастер-классов</h1>
+
+    <div class="controls">
+        <select id="category-select">
+            <option value="">Все категории</option>
+            <option value="Творчество">Творчество</option>
+            <option value="Техника">Техника</option>
+        </select>
+        <label>
+            <input type="checkbox" id="places-checkbox">
+            Есть места
+        </label>
+        <input type="text" id="search-input" placeholder="Поиск по названию...">
+    </div>
+
+    <ul id="workshops-list"></ul>
+
+    <div id="description-box">
+        Нажмите «Подробнее» рядом с мастер-классом, чтобы увидеть описание.
+    </div>
+
+    <button id="show-titles-btn">Показать названия</button>
+    <p id="titles-output"></p>
+
+    <script>
+        const workshops = [
+            { id: 1, title: 'Скетчинг', category: 'Творчество', places: 3, description: 'Нарисуем городской пейзаж маркерами.' },
+            { id: 2, title: 'Керамика', category: 'Творчество', places: 0, description: 'Сделаем небольшую чашку из глины.' },
+            { id: 3, title: 'Робототехника', category: 'Техника', places: 4, description: 'Соберём робота, который объезжает препятствия.' },
+            { id: 4, title: '3D-печать', category: 'Техника', places: 0, description: 'Подготовим модель и посмотрим, как её печатает принтер.' },
+            { id: 5, title: 'Леттеринг', category: 'Творчество', places: 2, description: 'Сделаем открытку с надписью от руки.' }
+        ];
+
+        const categorySelect = document.querySelector('#category-select');
+        const placesCheckbox = document.querySelector('#places-checkbox');
+        const searchInput = document.querySelector('#search-input');
+        const workshopsList = document.querySelector('#workshops-list');
+        const descriptionBox = document.querySelector('#description-box');
+        const showTitlesBtn = document.querySelector('#show-titles-btn');
+        const titlesOutput = document.querySelector('#titles-output');
+
+        function getFilteredWorkshops() {
+            const selectedCategory = categorySelect.value;
+            const onlyWithPlaces = placesCheckbox.checked;
+            const searchText = searchInput.value.toLowerCase();
+
+            const result = workshops.filter(function (item) {
+                let categoryOk = false;
+                if (selectedCategory === '') {
+                    categoryOk = true;
+                } else {
+                    categoryOk = item.category === selectedCategory;
+                }
+
+                let placesOk = false;
+                if (onlyWithPlaces === false) {
+                    placesOk = true;
+                } else {
+                    placesOk = item.places > 0;
+                }
+
+                let searchOk = false;
+                if (item.title.toLowerCase().includes(searchText)) {
+                    searchOk = true;
+                }
+
+                return categoryOk && placesOk && searchOk;
+            });
+
+            return result;
+        }
+
+        function renderWorkshops() {
+            const filtered = getFilteredWorkshops();
+            workshopsList.innerHTML = '';
+
+            if (filtered.length === 0) {
+                workshopsList.innerHTML = '<li>Мастер-классы не найдены</li>';
+                return;
+            }
+
+            filtered.forEach(function (item) {
+                const li = document.createElement('li');
+                li.innerHTML = '<span>' + item.title + ' — ' + item.category + ', мест: ' + item.places + '</span>' +
+                    '<button data-id="' + item.id + '">Подробнее</button>';
+                workshopsList.appendChild(li);
+            });
+        }
+
+        categorySelect.addEventListener('change', renderWorkshops);
+        placesCheckbox.addEventListener('change', renderWorkshops);
+        searchInput.addEventListener('input', renderWorkshops);
+
+        workshopsList.addEventListener('click', function (event) {
+            if (event.target.tagName !== 'BUTTON') {
+                return;
+            }
+
+            const id = Number(event.target.dataset.id);
+            const found = workshops.find(function (item) {
+                return item.id === id;
+            });
+
+            if (found) {
+                descriptionBox.innerHTML = '<strong>' + found.title + ':</strong> ' + found.description;
+            }
+        });
+
+        showTitlesBtn.addEventListener('click', function () {
+            const filtered = getFilteredWorkshops();
+
+            if (filtered.length === 0) {
+                titlesOutput.textContent = 'Мастер-классы не найдены';
+                return;
+            }
+
+            const titles = filtered.map(function (item) {
+                return item.title;
+            });
+
+            titlesOutput.textContent = titles.join(', ');
+        });
+
+        renderWorkshops();
+    </script>
+</body>
+</html>
